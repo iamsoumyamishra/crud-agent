@@ -112,6 +112,10 @@ chat = client.chats.create(
         Do not delete files without confirmation.
         """,
         tools=tools,
+        thinking_config=types.ThinkingConfig(
+            thinking_level=types.ThinkingLevel.MEDIUM,
+            include_thoughts=True
+        )
     )
 )
 
