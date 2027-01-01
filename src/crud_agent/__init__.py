@@ -3,6 +3,7 @@ from google.genai import types
 from pathlib import Path
 from dotenv import load_dotenv
 import os
+import subprocess as su
 
 load_dotenv()
 
@@ -70,7 +71,7 @@ def delete_file(filename: str) -> str:
     if not path.is_file(): return "File not found"
 
     print(f"About to delete {filename}")
-    confirm = input("confirm deletion (y/n):")
+    confirm = input("confirm deletion (y/n): ")
 
     if confirm.lower() != 'y':
         return "Deletion cancelled"
@@ -79,7 +80,7 @@ def delete_file(filename: str) -> str:
 
     return f"Deleted {filename}"
 
-#List Files
+# List Files
 def list_files() -> str:
 
     """List files inside the agent workspace."""
@@ -88,12 +89,44 @@ def list_files() -> str:
 
     return "\n".join(files) if files else "Files not found"
 
+# Execute Command
+def run_command(command: str) -> str:
+
+    """Execute a shell command in the workspace after asking the user for confirmation"""
+
+    print("About to run")
+    print(f"$ {command}")
+
+    confirm = input("confirm execute (y/n): ")
+    if confirm != 'y': return "Execution cancelled"
+
+    result = su.run(
+        command,
+        shell=True,
+        cwd=BASE_DIR,
+        capture_output=True,
+        text=True,
+        timeout=300
+    )
+
+
+    return f"""
+Exit Code: {result.returncode}
+        
+STDOUT: {result.stdout}
+
+STDERR: {result.stderr}
+"""
+
+# def ask_for_confirmation(prompt: str):
+
 tools = [
     create_file,
     read_file,
     update_file,
     delete_file,
-    list_files
+    list_files,
+    run_command
 ]
 
 chat = client.chats.create(
@@ -122,7 +155,7 @@ chat = client.chats.create(
 def main() -> None:
 
     print("AI File Agent started")
-    print("type exit to stop")
+    print("type exit to stop \n\n")
 
     while True:
 
@@ -134,6 +167,7 @@ def main() -> None:
         try:
             response = chat.send_message(query)
             print("\nAgent:", response.text)
+            print()
 
         except Exception as err:
             print("Error:", err)
